@@ -25,4 +25,8 @@ public class DateInterval {
     public boolean overlaps(LocalDateTime otherStart,LocalDateTime otherEnd){
         return this.start.isBefore(otherEnd)&&otherStart.isBefore(this.end);
     }
+
+    public LocalDateTime getEnd() {
+        return end;
+    }
 }
