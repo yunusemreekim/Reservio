@@ -14,26 +14,27 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+@Service
 public class UserServiceImpl implements IUserService{
 
 	@Autowired
 	private UserRepository userRepository;
-	
+
 	@Override
 	public DtoUser saveUser(DtoUserIU dtoUserIU) {
 		DtoUser response=new DtoUser();
 		User user=new User();
 		BeanUtils.copyProperties(dtoUserIU, user);
-		
+
 		if(dtoUserIU.getRole()!=null) {
 			user.setRole(Role.valueOf(dtoUserIU.getRole()));
 		}else {
 			user.setRole(Role.ROLE_USER);
 		}
-		
+
 		User dbUser=userRepository.save(user);
 		BeanUtils.copyProperties(dbUser, response);
-		
+
 		return response;
 	}
 
@@ -80,7 +81,7 @@ public class UserServiceImpl implements IUserService{
 			dbUser.setFirstName(dtoUserIU.getFirstName());
 			dbUser.setLastName(dtoUserIU.getLastName());
 			dbUser.setRole(Role.valueOf(dtoUserIU.getRole()));
-			
+
 			BeanUtils.copyProperties(dbUser, dtoUser);
 			userRepository.save(dbUser);
 			return dtoUser;
