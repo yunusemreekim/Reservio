@@ -1,5 +1,8 @@
 package com.yunah.reservio.entities;
 
+
+public class Reservation {
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
