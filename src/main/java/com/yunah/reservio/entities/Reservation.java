@@ -1,8 +1,5 @@
 package com.yunah.reservio.entities;
 
-
-public class Reservation {
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,7 +12,7 @@ import java.time.LocalDateTime;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Reservation {
+public class Reservation implements Comparable<Reservation>{
 
     @Id
     @Column(name="id")
@@ -37,4 +34,14 @@ public class Reservation {
     @ManyToOne
     @JoinColumn(name="user_id",nullable = false)
     private User user;
+
+    @Override
+    public int compareTo(Reservation other) {
+
+        if (this.startingTime == null || other.startingTime == null) {
+            return 0;
+        }
+
+        return this.startingTime.compareTo(other.startingTime);
+    }
 }
