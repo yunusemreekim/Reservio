@@ -1,6 +1,123 @@
 package com.yunah.reservio.service.impl;
 
+import com.yunah.reservio.datastructures.heap.ReservationMinHeap;
+import com.yunah.reservio.datastructures.tree.DateInterval;
+import com.yunah.reservio.datastructures.tree.ReservationIntervalTree;
+import com.yunah.reservio.dto.DtoReservation;
+import com.yunah.reservio.dto.DtoReservationIU;
+import com.yunah.reservio.entities.Reservation;
+import com.yunah.reservio.repository.ReservationRepository;
 import com.yunah.reservio.service.IReservationService;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@Service
 public class ReservationServiceImpl implements IReservationService {
+
+    private ReservationRepository reservationRepository;
+
+    private final Map<Integer,ReservationIntervalTree> intervalTree;
+    private final Map<Integer,ReservationMinHeap> minHeap;
+
+    @Autowired
+    public ReservationServiceImpl(ReservationRepository reservationRepository){
+        this.intervalTree=new HashMap<>();
+        this.minHeap=new HashMap<>();
+        this.reservationRepository=reservationRepository;
+
+            initializeSalonStructures(1);
+            initializeSalonStructures(2);
+            initializeSalonStructures(3);
+    }
+    private void initializeSalonStructures(int meetingRoomId) {
+        intervalTree.put(meetingRoomId, new ReservationIntervalTree());
+        minHeap.put(meetingRoomId, new ReservationMinHeap());
+    }
+
+    @PostConstruct
+    public void loadDataStructures(){
+        List<Reservation> allReservations=reservationRepository.findAll();
+        for(Reservation res:allReservations){
+
+            int meetingRoomId=res.getMeetingRoomId();
+
+            if(intervalTree.containsKey(meetingRoomId)){
+                intervalTree.get(meetingRoomId).insert(res.getStartingTime(),res.getEndingTime(),res.getId());
+            }
+        }
+        System.out.println("Data structures synchronized for 3 meeting rooms");
+    }
+    @Override
+    public DtoReservation saveReservation(DtoReservationIU dtoReservationIU) {
+        Integer targetMeetingRoomId=dtoReservationIU.getMeetingRoomId();
+
+        if(!intervalTree.containsKey(targetMeetingRoomId)){
+            throw new RuntimeException("Invalid Salon ID! Only salons 1, 2, and 3 are available.");
+        }
+
+        ReservationIntervalTree targetTree=intervalTree.get(targetMeetingRoomId);
+
+        DateInterval overlap=targetTree.findOverlappingInterval(
+          dtoReservationIU.getStartingTime(),
+          dtoReservationIU.getEndingTime()
+        );
+
+        if(overlap!=null){
+            throw new RuntimeException("Meeting room "+targetMeetingRoomId+" is already booked for this tine slot! Conflicting Reservation ID: "+overlap.getReservationId());
+        }
+        Reservation reservation=new Reservation();
+        BeanUtils.copyProperties(dtoReservationIU,reservation);
+
+        Reservation savedReservation=reservationRepository.save(reservation);
+
+        targetTree.insert(savedReservation.getStartingTime(),savedReservation.getEndingTime(),savedReservation.getId());
+        minHeap.get(targetMeetingRoomId).insert(savedReservation);
+
+        DtoReservation response=new DtoReservation();
+        BeanUtils.copyProperties(savedReservation,response);
+
+        return response;
+    }
+
+
+    @Override
+    public List<DtoReservation> getReservations() {
+
+        return reservationRepository.findAll().stream().map(res -> {
+            DtoReservation dto = new DtoReservation();
+            BeanUtils.copyProperties(res, dto);
+            return dto;
+        }).toList();
+
+    }
+
+    @Override
+    public DtoReservation getOneReservation(Integer id) {
+        DtoReservation response=new DtoReservation();
+        Optional<Reservation> optional=reservationRepository.findById(id);
+        if(optional.isPresent()){
+            Reservation dbReservation = optional.get();
+            BeanUtils.copyProperties(dbReservation,response);
+            return response;
+        }else{
+            return null;
+        }
+    }
+
+    @Override
+    public void deleteReservation(Integer id) {
+
+    }
+
+    @Override
+    public DtoReservation updateReservation(DtoReservationIU dtoReservationIU, Integer id) {
+        return null;
+    }
 }

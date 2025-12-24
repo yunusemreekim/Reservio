@@ -54,7 +54,7 @@ public class UserServiceImpl implements IUserService{
 	public DtoUser getOneUser(Integer id) {
 		DtoUser response=new DtoUser();
 		Optional<User> optional=userRepository.findById(id);
-		if (!optional.isEmpty()) {
+		if (optional.isPresent()) {
 			User dbUser=optional.get();
 			BeanUtils.copyProperties(dbUser, response);
 			return response;
