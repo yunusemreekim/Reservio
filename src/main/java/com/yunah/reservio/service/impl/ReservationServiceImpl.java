@@ -113,11 +113,40 @@ public class ReservationServiceImpl implements IReservationService {
 
     @Override
     public void deleteReservation(Integer id) {
+        Reservation reservation=reservationRepository.findById(id).orElseThrow(()-> new RuntimeException("Reservation not found"));
 
+        reservationRepository.deleteById(id);
+
+        ReservationIntervalTree tree=intervalTree.get(reservation.getMeetingRoomId());
+        if(tree!=null){
+            tree.delete(id,reservation.getStartingTime());
+        }
     }
 
     @Override
     public DtoReservation updateReservation(DtoReservationIU dtoReservationIU, Integer id) {
-        return null;
+        Reservation existingRes = reservationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reservation not found!"));
+
+        int oldRoomId = existingRes.getMeetingRoomId();
+        int newRoomId = dtoReservationIU.getMeetingRoomId();
+
+        ReservationIntervalTree newTree = intervalTree.get(newRoomId);
+        DateInterval overlap = newTree.findOverlappingInterval(dtoReservationIU.getStartingTime(), dtoReservationIU.getEndingTime());
+
+        if (overlap != null && !overlap.getReservationId().equals(id)) {
+            throw new RuntimeException("Slot is already booked by reservation: " + overlap.getReservationId());
+        }
+
+        intervalTree.get(oldRoomId).delete(id, existingRes.getStartingTime());
+
+        BeanUtils.copyProperties(dtoReservationIU, existingRes);
+        Reservation updatedRes = reservationRepository.save(existingRes);
+
+        newTree.insert(updatedRes.getStartingTime(), updatedRes.getEndingTime(), updatedRes.getId());
+
+        DtoReservation response = new DtoReservation();
+        BeanUtils.copyProperties(updatedRes, response);
+        return response;
     }
 }

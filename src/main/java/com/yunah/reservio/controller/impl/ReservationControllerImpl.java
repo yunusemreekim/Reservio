@@ -36,11 +36,11 @@ public class ReservationControllerImpl implements IReservationController {
 
     @Override
     public void deleteReservation(@PathVariable(name="id") Integer id) {
-
+        reservationService.deleteReservation(id);
     }
 
     @Override
     public DtoReservation updateReservation(@RequestBody @Valid DtoReservationIU dtoReservationIU,@PathVariable(name="id") Integer id) {
-        return null;
+        return reservationService.updateReservation(dtoReservationIU, id);
     }
 }
