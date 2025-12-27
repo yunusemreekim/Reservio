@@ -70,6 +70,44 @@ public class ReservationIntervalTree {
         System.out.println();
     }
 
+    public void delete(Integer reservationId,LocalDateTime start){
+        root=deleteRecursive(root,reservationId,start);
+    }
+    public IntervalNode deleteRecursive(IntervalNode node,Integer reservationId,LocalDateTime start){
+        if(node == null){
+            return null;
+        }
+
+        if(start.isBefore(node.interval.getStart())){
+            node.left=deleteRecursive(node.left,reservationId,start);
+        } else if (start.isAfter(node.interval.getStart())) {
+            node.right=deleteRecursive(node.right,reservationId,start);
+        } else if (node.interval.getReservationId().equals(reservationId)) {
+
+            if (node.left==null) return node.right;
+            if (node.right==null) return node.left;
+
+            IntervalNode successor=findMin(node.right);
+            node.interval=successor.interval;
+            node.right=deleteRecursive(node.right,successor.interval.getReservationId(),successor.interval.getStart());
+        }else{
+            node.right=deleteRecursive(node.right,reservationId,start);
+        }
+
+        if(node!=null){
+            updateMaxEnd(node);
+        }
+        return node;
+    }
+
+    private IntervalNode findMin(IntervalNode node){
+        while(node.left!=null){
+            node=node.left;
+        }
+
+        return node;
+    }
+
     private void inOrderRec(IntervalNode root) {
         if (root != null) {
             inOrderRec(root.left);
