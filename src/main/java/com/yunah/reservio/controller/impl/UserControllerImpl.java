@@ -16,6 +16,7 @@ import com.yunah.reservio.controller.IUserController;
 import com.yunah.reservio.dto.DtoUser;
 import com.yunah.reservio.dto.DtoUserIU;
 import com.yunah.reservio.service.impl.UserServiceImpl;
+import com.yunah.reservio.dto.DtoLogin;
 
 import jakarta.validation.Valid;
 @RestController
@@ -54,6 +55,12 @@ public class UserControllerImpl implements IUserController {
 	@Override
 	public DtoUser updateUser(@RequestBody @Valid DtoUserIU dtoUserIU,@PathVariable(name="id") Integer id) {
 		return userService.updateUser(dtoUserIU, id);
+	}
+
+	@PostMapping(path = "/login")
+	@Override
+	public DtoUser login(@RequestBody @Valid DtoLogin dtoLogin) {
+		return userService.login(dtoLogin);
 	}
 }
 

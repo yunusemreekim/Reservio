@@ -4,10 +4,13 @@ import java.util.List;
 
 import com.yunah.reservio.dto.DtoUser;
 import com.yunah.reservio.dto.DtoUserIU;
+import com.yunah.reservio.dto.DtoLogin;
 
 public interface IUserService {
 	
 	public DtoUser saveUser(DtoUserIU dtoUserIU);
+
+	public DtoUser login(DtoLogin dtoLogin);
 	
 	public List<DtoUser> getUsers();
 	
