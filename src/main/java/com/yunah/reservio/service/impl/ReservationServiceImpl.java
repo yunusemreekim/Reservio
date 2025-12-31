@@ -6,7 +6,9 @@ import com.yunah.reservio.datastructures.tree.ReservationIntervalTree;
 import com.yunah.reservio.dto.DtoReservation;
 import com.yunah.reservio.dto.DtoReservationIU;
 import com.yunah.reservio.entities.Reservation;
+import com.yunah.reservio.entities.User;
 import com.yunah.reservio.repository.ReservationRepository;
+import com.yunah.reservio.repository.UserRepository;
 import com.yunah.reservio.service.IReservationService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.BeanUtils;
@@ -21,6 +23,8 @@ import java.util.Optional;
 @Service
 public class ReservationServiceImpl implements IReservationService {
 
+    @Autowired
+    private UserRepository userRepository;
     private ReservationRepository reservationRepository;
 
     private final Map<Integer,ReservationIntervalTree> intervalTree;
@@ -58,6 +62,9 @@ public class ReservationServiceImpl implements IReservationService {
     public DtoReservation saveReservation(DtoReservationIU dtoReservationIU) {
         Integer targetMeetingRoomId=dtoReservationIU.getMeetingRoomId();
 
+        User user = userRepository.findById(dtoReservationIU.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found. ID: " + dtoReservationIU.getUserId()));
+
         if(!intervalTree.containsKey(targetMeetingRoomId)){
             throw new RuntimeException("Invalid Salon ID! Only salons 1, 2, and 3 are available.");
         }
@@ -74,7 +81,7 @@ public class ReservationServiceImpl implements IReservationService {
         }
         Reservation reservation=new Reservation();
         BeanUtils.copyProperties(dtoReservationIU,reservation);
-
+        reservation.setUser(user);
         Reservation savedReservation=reservationRepository.save(reservation);
 
         targetTree.insert(savedReservation.getStartingTime(),savedReservation.getEndingTime(),savedReservation.getId());

@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Data;
 
 @Entity
-@Table(name="user")
+@Table(name="users")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
