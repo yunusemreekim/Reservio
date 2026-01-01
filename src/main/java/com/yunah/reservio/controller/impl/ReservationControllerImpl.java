@@ -34,11 +34,13 @@ public class ReservationControllerImpl implements IReservationController {
         return reservationService.getOneReservation(id);
     }
 
+    @DeleteMapping(path="/delete/{id}")
     @Override
     public void deleteReservation(@PathVariable(name="id") Integer id) {
         reservationService.deleteReservation(id);
     }
 
+    @PutMapping(path="/update/{id}")
     @Override
     public DtoReservation updateReservation(@RequestBody @Valid DtoReservationIU dtoReservationIU,@PathVariable(name="id") Integer id) {
         return reservationService.updateReservation(dtoReservationIU, id);

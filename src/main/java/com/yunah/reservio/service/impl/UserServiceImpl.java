@@ -37,9 +37,9 @@ public class UserServiceImpl implements IUserService {
 
 		user.setPassword(passwordEncoder.encode(dtoUserIU.getPassword()));
 
-		if (dtoUserIU.getRole() != null) {
-			user.setRole(Role.valueOf(dtoUserIU.getRole()));
-		} else {
+		if (dtoUserIU.getRole() != null && dtoUserIU.getRole().equalsIgnoreCase("ADMIN")) {
+			user.setRole(Role.ROLE_ADMIN);
+		}else {
 			user.setRole(Role.ROLE_USER);
 		}
 
