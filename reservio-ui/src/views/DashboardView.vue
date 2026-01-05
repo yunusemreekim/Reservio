@@ -1,100 +1,154 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
-import api from '@/services/api';
+import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useRouter } from 'vue-router';
+import api from '@/services/api';
 
-const rooms = ref([]);
-const selectedDate = ref('');
-const loading = ref(true);
+// --- State Yönetimi ---
 const authStore = useAuthStore();
-const router = useRouter();
+const showModal = ref(false);
+const selectedRoom = ref(null);
+const loading = ref(false);
 
-// Geçmiş tarih seçilmesin (Bugün ve sonrası)
-const today = computed(() => {
-  return new Date().toISOString().split('T')[0];
+// Kullanıcı formu
+const bookingForm = ref({
+  date: '',
+  startTime: '',
+  endTime: ''
 });
 
-onMounted(async () => {
-  await fetchRooms();
-});
+// Bugünün tarihi
+const today = computed(() => new Date().toISOString().split('T')[0]);
 
-const fetchRooms = async () => {
-  try {
-    loading.value = true;
-    const response = await api.get('/rooms');
-    rooms.value = response.data;
-  } catch (error) {
-    console.error("Hata:", error);
-  } finally {
-    loading.value = false;
-  }
+// --- ODA VERİLERİ ---
+const rooms = ref([
+  { id: 1, name: 'Toplantı Odası 1' },
+  { id: 2, name: 'Toplantı Odası 2' },
+  { id: 3, name: 'Toplantı Odası 3' }
+]);
+
+// --- Fonksiyonlar ---
+const openBookingModal = (room) => {
+  selectedRoom.value = room;
+  showModal.value = true;
+  // Formu temizle
+  bookingForm.value = { date: '', startTime: '', endTime: '' };
 };
 
-const handleBooking = async (roomId) => {
-  if (!authStore.user) {
-    alert("Oturum süreniz dolmuş.");
-    router.push('/login');
-    return;
-  }
-  if (!selectedDate.value) {
-    alert("Lütfen bir toplantı tarihi seçiniz.");
+const closeModal = () => {
+  showModal.value = false;
+  selectedRoom.value = null;
+};
+
+// --- BACKEND İSTEĞİ ---
+const confirmBooking = async () => {
+  if (!bookingForm.value.date || !bookingForm.value.startTime || !bookingForm.value.endTime) {
+    alert("Lütfen tarih ve saat bilgilerini eksiksiz giriniz.");
     return;
   }
 
-  const bookingData = {
-    userId: authStore.user.id,
-    roomId: roomId,
-    reservationDate: selectedDate.value
+  // 1. TARİH FORMATLAMA
+  const startDateTime = `${bookingForm.value.date}T${bookingForm.value.startTime}:00`;
+  const endDateTime = `${bookingForm.value.date}T${bookingForm.value.endTime}:00`;
+
+  // 2. VERİ PAKETİ (Payload)
+  const reservationData = {
+    userId: authStore.user?.id ? parseInt(authStore.user.id) : 1,
+    meetingRoomId: parseInt(selectedRoom.value.id),
+    startingTime: startDateTime,
+    endingTime: endDateTime
   };
 
+  console.log("Backend'e gönderilen JSON:", JSON.stringify(reservationData, null, 2));
+
   try {
-    await api.post('/reservations', bookingData);
-    alert("Toplantı odası başarıyla ayırtıldı! ✅");
+    loading.value = true;
+
+    // URL Düzeltmesi (api.js base url'e göre)
+    const response = await api.post('/reservation/save', reservationData);
+
+    console.log("Başarılı Cevap:", response.data);
+    alert(`${selectedRoom.value.name} başarıyla ayırtıldı! ✅`);
+    closeModal();
+
   } catch (error) {
-    alert("Bu oda seçilen tarihte maalesef dolu.");
+    console.error("Hata Detayı:", error);
+    let errorMessage = "Rezervasyon oluşturulamadı.";
+
+    if (error.response) {
+      if (error.response.data && error.response.data.message) {
+         errorMessage = `Sunucu Hatası: ${error.response.data.message}`;
+      } else if (error.response.status === 400) {
+         errorMessage = "Hata (400): Seçilen saat dolu veya format hatalı.";
+      }
+    }
+    alert(errorMessage);
+  } finally {
+    loading.value = false;
   }
 };
 </script>
 
 <template>
-  <div class="dashboard-container">
+  <div class="app-container">
 
-    <header class="page-header">
-      <h1>Şirket Toplantı Odaları</h1>
-      <p>Toplantınız için uygun odayı seçip yerinizi ayırtın.</p>
-    </header>
+    <nav class="navbar">
+      <div class="logo">Reservio</div>
+      <div class="nav-right">
+        <div class="user-profile">👤 {{ authStore.user?.name || 'Kullanıcı' }}</div>
+      </div>
+    </nav>
 
-    <div class="filter-section">
-      <label for="date">Toplantı Tarihi:</label>
-      <input
-        id="date"
-        type="date"
-        v-model="selectedDate"
-        :min="today"
-        class="date-input"
-      >
-    </div>
+    <main class="main-content">
 
-    <div v-if="loading" class="loading-state">
-      <div class="spinner"></div>
-      <p>Odalar yükleniyor...</p>
-    </div>
+      <header class="page-header">
+        <h1>Toplantı Odası Seçimi</h1>
+        <p>Lütfen rezervasyon yapmak istediğiniz odayı seçiniz.</p>
+      </header>
 
-    <div v-else class="room-grid">
-      <div v-for="room in rooms" :key="room.id" class="room-card">
-        <div class="card-header">
-          <h3>{{ room.name }}</h3>
-          <span class="icon">🏢</span>
+      <div class="room-grid">
+        <div v-for="room in rooms" :key="room.id" class="room-card">
+          <div class="card-body">
+            <h3>{{ room.name }}</h3>
+            <button @click="openBookingModal(room)" class="action-btn">
+              SEÇ & TARİH GİR
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>{{ selectedRoom?.name }}</h2>
+          <button @click="closeModal" class="close-btn">×</button>
         </div>
 
-        <div class="card-body">
-          <div class="info-row">
-            <span>👥 Kapasite: <strong>{{ room.capacity }} Kişi</strong></span>
+        <div class="modal-body">
+          <p class="info-text">Tarih ve saat aralığını giriniz:</p>
+
+          <div class="form-group">
+            <label>Tarih:</label>
+            <input type="date" v-model="bookingForm.date" :min="today" class="form-input">
           </div>
 
-          <button @click="handleBooking(room.id)" class="book-btn">
-            Odayı Ayırt
+          <div class="form-row">
+            <div class="form-group">
+              <label>Başlangıç:</label>
+              <input type="time" v-model="bookingForm.startTime" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Bitiş:</label>
+              <input type="time" v-model="bookingForm.endTime" class="form-input">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button @click="closeModal" class="cancel-btn">İptal</button>
+          <button @click="confirmBooking" class="confirm-btn" :disabled="loading">
+            {{ loading ? 'Kaydediliyor...' : 'Onayla ve Kaydet' }}
           </button>
         </div>
       </div>
@@ -103,52 +157,116 @@ const handleBooking = async (roomId) => {
   </div>
 </template>
 
-<style scoped>
-.dashboard-container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
-
-.page-header { text-align: center; margin-bottom: 40px; }
-.page-header h1 { font-size: 2.2rem; color: #2c3e50; margin-bottom: 5px; }
-.page-header p { color: #555; font-size: 1.1rem; }
-
-.filter-section {
-  background: white; padding: 20px; border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex;
-  justify-content: center; gap: 15px; margin-bottom: 30px;
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
-.date-input { padding: 10px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem;}
+</style>
 
-.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+<style scoped>
+/* Genel Ayarlar */
+.app-container {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f8f9fa;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navbar - TAM GENİŞLİK */
+.navbar {
+  background: #2c3e50;
+  color: white;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  /* Kritik Ayarlar */
+  width: 100%;
+  box-sizing: border-box; /* Padding'in taşmasını engeller */
+  position: sticky; /* Sayfa kaydırılsa bile üstte kalsın istersen */
+  top: 0;
+  z-index: 100;
+}
+
+.logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;}
+.user-profile { font-weight: 500; font-size: 1.1rem;}
+
+/* İçerik Alanı - ORTALANMIŞ */
+.main-content {
+  width: 100%; /* Kapsayıcı tam genişlik */
+  max-width: 1200px; /* İçerik çok dağılmasın, max bu kadar genişlesin */
+  margin: 40px auto; /* SAĞ VE SOLDAN ORTALA */
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.page-header { text-align: center; margin-bottom: 50px; }
+.page-header h1 { color: #2c3e50; font-size: 2.2rem; margin-bottom: 10px; }
+.page-header p { color: #7f8c8d; font-size: 1.1rem; }
+
+/* Kart Yapısı (Grid) */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  margin-bottom: 50px;
+}
 
 .room-card {
-  background: white; border-radius: 12px; overflow: hidden;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 1px solid #eee;
-  transition: transform 0.2s;
+  background: white; border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eee;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-align: center; padding: 40px 20px;
+  display: flex; flex-direction: column; justify-content: center;
+  height: 250px;
 }
-.room-card:hover { transform: translateY(-3px); }
 
-.card-header {
-  background: #34495e; /* Kurumsal Gri/Lacivert */
-  color: white; padding: 20px; display: flex;
-  justify-content: space-between; align-items: center;
+.room-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  border-color: #3498db;
 }
-.card-header h3 { margin: 0; font-size: 1.1rem; }
-.icon { font-size: 1.2rem; }
 
-.card-body { padding: 25px; display: flex; flex-direction: column; gap: 20px;}
-.info-row { font-size: 1.1rem; color: #555; }
-
-.book-btn {
-  width: 100%; padding: 14px;
-  background-color: #2980b9; /* Kurumsal Mavi */
-  color: white; border: none; border-radius: 8px;
-  font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 1rem;
+.room-card h3 {
+  font-size: 1.6rem; color: #2c3e50; margin: 0 0 30px 0; font-weight: 600;
 }
-.book-btn:hover { background-color: #1a5276; }
 
-.loading-state { text-align: center; padding: 40px; color: #777; }
-.spinner {
-  border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%;
-  width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px auto;
+.action-btn {
+  padding: 15px 30px; background: #3498db; color: white;
+  border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+  transition: 0.2s; font-size: 1rem;
 }
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.action-btn:hover { background: #2980b9; }
+
+/* Modal Stilleri */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000;
+}
+.modal-content {
+  background: white; width: 90%; max-width: 500px; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+.modal-header {
+  background: #2c3e50; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center;
+}
+.close-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+.modal-body { padding: 30px; }
+.info-text { margin-bottom: 20px; color: #666; font-size: 1.1rem; text-align: center;}
+.form-group { margin-bottom: 20px; }
+.form-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; box-sizing: border-box;}
+.form-row { display: flex; gap: 20px; }
+.form-row .form-group { flex: 1; }
+.modal-footer { padding: 20px 30px; background: #f1f1f1; text-align: right; display: flex; justify-content: flex-end; gap: 15px;}
+.cancel-btn { padding: 10px 20px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-weight: bold; color: #555;}
+.confirm-btn {
+  background: #27ae60; color: white; padding: 10px 25px;
+  border: none; border-radius: 6px; font-weight: bold; cursor: pointer;
+}
+.confirm-btn:hover { background: #219150; }
+.confirm-btn:disabled { background: #ccc; cursor: not-allowed; }
 </style>

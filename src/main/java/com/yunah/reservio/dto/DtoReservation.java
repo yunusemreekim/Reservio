@@ -11,6 +11,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class DtoReservation {
 
+    private Integer id;
+
     private String title;
 
     private Integer meetingRoomId;

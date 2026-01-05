@@ -9,6 +9,8 @@ public interface IReservationService {
 
     public DtoReservation saveReservation(DtoReservationIU dtoReservationIU);
 
+    public List<DtoReservation> getReservationsByUserId(Integer userId);
+
     public List<DtoReservation> getReservations();
 
     public DtoReservation getOneReservation(Integer id);

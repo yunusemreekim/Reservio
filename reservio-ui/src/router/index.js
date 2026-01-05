@@ -26,7 +26,7 @@ const router = createRouter({
       path: '/dashboard',
       name: 'dashboard',
       component: DashboardView
-    }
+    },
     {
       path: '/my-reservations',
       name: 'my-reservations',

@@ -15,10 +15,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class ReservationServiceImpl implements IReservationService {
@@ -91,6 +88,20 @@ public class ReservationServiceImpl implements IReservationService {
         BeanUtils.copyProperties(savedReservation,response);
 
         return response;
+    }
+
+    @Override
+    public List<DtoReservation> getReservationsByUserId(Integer userId) {
+        List<Reservation> reservations = reservationRepository.findByUserId(userId);
+        List<DtoReservation> dtoReservations = new ArrayList<>();
+
+        for (Reservation res : reservations) {
+            DtoReservation dto = new DtoReservation();
+            BeanUtils.copyProperties(res, dto);
+            dto.setId(res.getId());
+            dtoReservations.add(dto);
+        }
+        return dtoReservations;
     }
 
 
