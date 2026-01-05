@@ -16,7 +16,7 @@ const handleLogout = () => {
 <template>
   <nav v-if="authStore.user" class="navbar">
     <div class="logo">
-      Rezervio
+      Reservio
     </div>
 
     <div class="menu-items">

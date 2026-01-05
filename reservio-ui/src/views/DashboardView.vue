@@ -50,7 +50,7 @@ const confirmBooking = async () => {
   const startDateTime = `${bookingForm.value.date}T${bookingForm.value.startTime}:00`;
   const endDateTime = `${bookingForm.value.date}T${bookingForm.value.endTime}:00`;
 
-  // 2. VERİ PAKETİ (Payload)
+  // 2. VERİ PAKETİ
   const reservationData = {
     userId: authStore.user?.id ? parseInt(authStore.user.id) : 1,
     meetingRoomId: parseInt(selectedRoom.value.id),
@@ -62,18 +62,13 @@ const confirmBooking = async () => {
 
   try {
     loading.value = true;
-
-    // URL Düzeltmesi (api.js base url'e göre)
     const response = await api.post('/reservation/save', reservationData);
-
     console.log("Başarılı Cevap:", response.data);
     alert(`${selectedRoom.value.name} başarıyla ayırtıldı! ✅`);
     closeModal();
-
   } catch (error) {
     console.error("Hata Detayı:", error);
     let errorMessage = "Rezervasyon oluşturulamadı.";
-
     if (error.response) {
       if (error.response.data && error.response.data.message) {
          errorMessage = `Sunucu Hatası: ${error.response.data.message}`;
@@ -158,24 +153,29 @@ const confirmBooking = async () => {
 </template>
 
 <style>
-body {
+body, html, #app {
   margin: 0;
   padding: 0;
+  width: 100%;
+  height: 100%;
+  /* Flex ortalamayı kaldırıyoruz, blok düzenine geçiyoruz */
+  display: block !important;
   box-sizing: border-box;
+  background-color: #f8f9fa; /* Arka plan rengini buraya da verdik */
 }
 </style>
 
 <style scoped>
-/* Genel Ayarlar */
+/* Genel Yapı */
 .app-container {
   font-family: 'Segoe UI', sans-serif;
-  background: #f8f9fa;
   min-height: 100vh;
+  width: 100vw; /* Ekran genişliğini zorla */
   display: flex;
   flex-direction: column;
 }
 
-/* Navbar - TAM GENİŞLİK */
+/* Navbar */
 .navbar {
   background: #2c3e50;
   color: white;
@@ -183,24 +183,23 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-  /* Kritik Ayarlar */
   width: 100%;
-  box-sizing: border-box; /* Padding'in taşmasını engeller */
-  position: sticky; /* Sayfa kaydırılsa bile üstte kalsın istersen */
+  box-sizing: border-box;
+  /* Navbar'ın sabit kalması için opsiyonel: */
+  position: sticky;
   top: 0;
   z-index: 100;
 }
-
 .logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;}
 .user-profile { font-weight: 500; font-size: 1.1rem;}
 
-/* İçerik Alanı - ORTALANMIŞ */
+/* İçerik Alanı - Tam Genişlik ve Ortalı İçerik */
 .main-content {
-  width: 100%; /* Kapsayıcı tam genişlik */
-  max-width: 1200px; /* İçerik çok dağılmasın, max bu kadar genişlesin */
-  margin: 40px auto; /* SAĞ VE SOLDAN ORTALA */
-  padding: 0 20px;
+  flex: 1; /* Navbar harici kalan tüm alanı kapla */
+  width: 100%;
+  max-width: 1400px; /* Geniş ekranlarda içerik çok dağılmasın */
+  margin: 0 auto;    /* Ortala */
+  padding: 40px 20px;
   box-sizing: border-box;
 }
 
@@ -208,12 +207,13 @@ body {
 .page-header h1 { color: #2c3e50; font-size: 2.2rem; margin-bottom: 10px; }
 .page-header p { color: #7f8c8d; font-size: 1.1rem; }
 
-/* Kart Yapısı (Grid) */
+/* Room Grid - Kartlar */
 .room-grid {
   display: grid;
+  /* Kartları ekrana sığdır, en az 300px genişliğinde olsunlar */
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 30px;
-  margin-bottom: 50px;
+  width: 100%;
 }
 
 .room-card {
@@ -242,7 +242,7 @@ body {
 }
 .action-btn:hover { background: #2980b9; }
 
-/* Modal Stilleri */
+/* Modal */
 .modal-overlay {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000;
