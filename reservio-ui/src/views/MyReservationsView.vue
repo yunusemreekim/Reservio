@@ -102,12 +102,14 @@ const cancelReservation = async (id) => {
 </template>
 
 <style>
-body {
+body, html, #app {
   margin: 0;
   padding: 0;
+  width: 100%;
+  height: 100%;
+  display: block !important; /* Flex yapısını iptal et */
   box-sizing: border-box;
-  /* DİKKAT: Burada 'display: flex' ve 'align-items: center' SİLDİM.
-     Çünkü bu özellikler Navbar'ın tepeye yapışmasını bozuyordu. */
+  background-color: #f8f9fa;
 }
 </style>
 
@@ -115,11 +117,10 @@ body {
 /* Genel Yapı */
 .app-container {
   font-family: 'Segoe UI', sans-serif;
-  background: #f8f9fa;
   min-height: 100vh;
+  width: 100vw; /* Ekran genişliğini zorla */
   display: flex;
   flex-direction: column;
-  /* align-items: center; <-- BU SATIRI SİLDİM, yoksa navbar küçülür */
 }
 
 /* Navbar - TAM GENİŞLİK */
@@ -132,15 +133,19 @@ body {
   align-items: center;
   width: 100%;
   box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 .logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;}
 .user-profile { font-weight: 500; font-size: 1.1rem;}
 
 /* İçerik Alanı (Container) */
 .container {
+  flex: 1; /* Navbar'dan kalan alanı kapla */
   width: 100%;
-  max-width: 1200px;     /* İçerik 1200px'e kadar genişlesin */
-  margin: 40px auto;     /* SAĞ VE SOLDAN ORTALA */
+  max-width: 1200px; /* İçerik çok dağılmasın, max bu kadar genişlesin */
+  margin: 40px auto; /* Ortala */
   padding: 0 20px;
   box-sizing: border-box;
 }
