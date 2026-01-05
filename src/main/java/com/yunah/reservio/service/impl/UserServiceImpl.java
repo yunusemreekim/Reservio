@@ -60,6 +60,7 @@ public class UserServiceImpl implements IUserService {
 
 		DtoUser response = new DtoUser();
 		BeanUtils.copyProperties(user, response);
+		response.setId(user.getId());
 		return response;
 	}
 

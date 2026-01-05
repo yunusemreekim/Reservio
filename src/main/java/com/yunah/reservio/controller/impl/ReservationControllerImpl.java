@@ -45,4 +45,10 @@ public class ReservationControllerImpl implements IReservationController {
     public DtoReservation updateReservation(@RequestBody @Valid DtoReservationIU dtoReservationIU,@PathVariable(name="id") Integer id) {
         return reservationService.updateReservation(dtoReservationIU, id);
     }
+
+    @GetMapping(path = "/user/{userId}")
+    @Override
+    public List<DtoReservation> getReservationsByUserId(@PathVariable(name = "userId") Integer userId) {
+        return reservationService.getReservationsByUserId(userId);
+    }
 }

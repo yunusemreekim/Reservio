@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class DtoUser {
 
+	private Integer id;
+
 	private String firstName;
 	
 	private String lastName;

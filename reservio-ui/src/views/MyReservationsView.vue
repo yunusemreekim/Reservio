@@ -2,18 +2,37 @@
 import { ref, onMounted } from 'vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import { useRouter } from 'vue-router';
 
 const reservations = ref([]);
 const loading = ref(true);
 const authStore = useAuthStore();
+const router = useRouter();
+
+const getRoomName = (id) => {
+  if (id === 1) return 'Toplantı Odası 1';
+  if (id === 2) return 'Toplantı Odası 2';
+  if (id === 3) return 'Toplantı Odası 3';
+  return 'Bilinmeyen Oda (' + id + ')';
+};
+
+const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  return date.toLocaleString('tr-TR');
+};
 
 onMounted(async () => {
   await fetchMyReservations();
 });
 
 const fetchMyReservations = async () => {
+  if (!authStore.user || !authStore.user.id) {
+    loading.value = false;
+    return;
+  }
   try {
-    const response = await api.get(`/reservations/user/${authStore.user.id}`);
+    const response = await api.get(`/reservation/user/${authStore.user.id}`);
     reservations.value = response.data;
   } catch (error) {
     console.error(error);
@@ -23,9 +42,11 @@ const fetchMyReservations = async () => {
 };
 
 const cancelReservation = async (id) => {
+  if (!id) return;
   if (!confirm("Toplantı rezervasyonunu iptal etmek istediğinize emin misiniz?")) return;
+
   try {
-    await api.delete(`/reservations/${id}`);
+    await api.delete(`/reservation/delete/${id}`);
     reservations.value = reservations.value.filter(r => r.id !== id);
     alert("Rezervasyon iptal edildi.");
   } catch (error) {
@@ -35,49 +56,163 @@ const cancelReservation = async (id) => {
 </script>
 
 <template>
-  <div class="container">
-    <h1>Toplantı Takvimim</h1>
+  <div class="app-container">
 
-    <div v-if="loading" class="loading">Yükleniyor...</div>
+    <nav class="navbar">
+      <div class="logo">Reservio</div>
+      <div class="nav-right">
+        <div class="user-profile">👤 {{ authStore.user?.name || 'Kullanıcı' }}</div>
+      </div>
+    </nav>
 
-    <div v-else-if="reservations.length === 0" class="empty-state">
-      <p>Planlanmış bir toplantınız bulunmuyor.</p>
-      <router-link to="/dashboard" class="go-book-btn">Toplantı Odası Ayırt</router-link>
+    <div class="container">
+      <h1>Toplantı Takvimim</h1>
+
+      <div v-if="loading" class="loading">Yükleniyor...</div>
+
+      <div v-else-if="reservations.length === 0" class="empty-state">
+        <p>Planlanmış bir toplantınız bulunmuyor.</p>
+        <router-link to="/dashboard" class="go-book-btn">Toplantı Odası Ayırt</router-link>
+      </div>
+
+      <table v-else class="res-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Toplantı Odası</th>
+            <th>Başlangıç</th>
+            <th>Bitiş</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="res in reservations" :key="res.id">
+            <td>#{{ res.id }}</td>
+            <td>{{ getRoomName(res.meetingRoomId) }}</td>
+            <td>{{ formatDate(res.startingTime) }}</td>
+            <td>{{ formatDate(res.endingTime) }}</td>
+            <td>
+              <button @click="cancelReservation(res.id)" class="cancel-btn">İptal</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-
-    <table v-else class="res-table">
-      <thead>
-        <tr>
-          <th>Toplantı Odası</th>
-          <th>Tarih</th>
-          <th>İşlem</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="res in reservations" :key="res.id">
-          <td>{{ res.room ? res.room.name : 'Bilinmiyor' }}</td>
-          <td>{{ res.reservationDate }}</td>
-          <td>
-            <button @click="cancelReservation(res.id)" class="cancel-btn">İptal</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
   </div>
 </template>
 
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* DİKKAT: Burada 'display: flex' ve 'align-items: center' SİLDİM.
+     Çünkü bu özellikler Navbar'ın tepeye yapışmasını bozuyordu. */
+}
+</style>
+
 <style scoped>
-.container { max-width: 900px; margin: 40px auto; padding: 20px; }
-h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+/* Genel Yapı */
+.app-container {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f8f9fa;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* align-items: center; <-- BU SATIRI SİLDİM, yoksa navbar küçülür */
+}
 
-.res-table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
-.res-table th, .res-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
-.res-table th { background-color: #34495e; color: white; }
-.res-table tr:hover { background-color: #f9f9f9; }
+/* Navbar - TAM GENİŞLİK */
+.navbar {
+  background: #2c3e50;
+  color: white;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+.logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;}
+.user-profile { font-weight: 500; font-size: 1.1rem;}
 
-.cancel-btn { background-color: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+/* İçerik Alanı (Container) */
+.container {
+  width: 100%;
+  max-width: 1200px;     /* İçerik 1200px'e kadar genişlesin */
+  margin: 40px auto;     /* SAĞ VE SOLDAN ORTALA */
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+h1 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 30px;
+  font-size: 2rem;
+}
+
+/* Tablo Ayarları */
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.res-table th, .res-table td {
+  padding: 20px 25px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 1rem;
+}
+
+.res-table th {
+  background-color: #34495e;
+  color: white;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+.res-table tr:hover {
+  background-color: #f1f2f6;
+  transition: background-color 0.2s;
+}
+
+/* İptal Butonu */
+.cancel-btn {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
 .cancel-btn:hover { background-color: #c0392b; }
 
-.empty-state { text-align: center; padding: 50px; color: #777; background: white; border-radius: 8px; }
-.go-book-btn { display: inline-block; margin-top: 15px; background: #2980b9; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+/* Boş Durum */
+.empty-state {
+  text-align: center;
+  padding: 80px;
+  color: #777;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.go-book-btn {
+  display: inline-block;
+  margin-top: 20px;
+  background: #2980b9;
+  color: white;
+  padding: 12px 25px;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
 </style>
