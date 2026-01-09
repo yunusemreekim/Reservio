@@ -3,30 +3,25 @@ import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 
-// --- State Yönetimi ---
 const authStore = useAuthStore();
 const showModal = ref(false);
 const selectedRoom = ref(null);
 const loading = ref(false);
 
-// Kullanıcı formu
 const bookingForm = ref({
   date: '',
   startTime: '',
   endTime: ''
 });
 
-// Bugünün tarihi
 const today = computed(() => new Date().toISOString().split('T')[0]);
 
-// --- ODA VERİLERİ ---
 const rooms = ref([
   { id: 1, name: 'Toplantı Odası 1' },
   { id: 2, name: 'Toplantı Odası 2' },
   { id: 3, name: 'Toplantı Odası 3' }
 ]);
 
-// --- Fonksiyonlar ---
 const openBookingModal = (room) => {
   selectedRoom.value = room;
   showModal.value = true;
@@ -39,18 +34,15 @@ const closeModal = () => {
   selectedRoom.value = null;
 };
 
-// --- BACKEND İSTEĞİ ---
 const confirmBooking = async () => {
   if (!bookingForm.value.date || !bookingForm.value.startTime || !bookingForm.value.endTime) {
     alert("Lütfen tarih ve saat bilgilerini eksiksiz giriniz.");
     return;
   }
 
-  // 1. TARİH FORMATLAMA
   const startDateTime = `${bookingForm.value.date}T${bookingForm.value.startTime}:00`;
   const endDateTime = `${bookingForm.value.date}T${bookingForm.value.endTime}:00`;
 
-  // 2. VERİ PAKETİ
   const reservationData = {
     userId: authStore.user?.id ? parseInt(authStore.user.id) : 1,
     meetingRoomId: parseInt(selectedRoom.value.id),
@@ -158,24 +150,23 @@ body, html, #app {
   padding: 0;
   width: 100%;
   height: 100%;
-  /* Flex ortalamayı kaldırıyoruz, blok düzenine geçiyoruz */
   display: block !important;
   box-sizing: border-box;
-  background-color: #f8f9fa; /* Arka plan rengini buraya da verdik */
+  background-color: #f8f9fa;
 }
 </style>
 
 <style scoped>
-/* Genel Yapı */
+
 .app-container {
   font-family: 'Segoe UI', sans-serif;
   min-height: 100vh;
-  width: 100vw; /* Ekran genişliğini zorla */
+  width: 100vw;
   display: flex;
   flex-direction: column;
 }
 
-/* Navbar */
+
 .navbar {
   background: #2c3e50;
   color: white;
@@ -185,7 +176,6 @@ body, html, #app {
   align-items: center;
   width: 100%;
   box-sizing: border-box;
-  /* Navbar'ın sabit kalması için opsiyonel: */
   position: sticky;
   top: 0;
   z-index: 100;
@@ -193,12 +183,11 @@ body, html, #app {
 .logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;}
 .user-profile { font-weight: 500; font-size: 1.1rem;}
 
-/* İçerik Alanı - Tam Genişlik ve Ortalı İçerik */
 .main-content {
-  flex: 1; /* Navbar harici kalan tüm alanı kapla */
+  flex: 1;
   width: 100%;
-  max-width: 1400px; /* Geniş ekranlarda içerik çok dağılmasın */
-  margin: 0 auto;    /* Ortala */
+  max-width: 1400px;
+  margin: 0 auto;
   padding: 40px 20px;
   box-sizing: border-box;
 }
@@ -207,10 +196,9 @@ body, html, #app {
 .page-header h1 { color: #2c3e50; font-size: 2.2rem; margin-bottom: 10px; }
 .page-header p { color: #7f8c8d; font-size: 1.1rem; }
 
-/* Room Grid - Kartlar */
+
 .room-grid {
   display: grid;
-  /* Kartları ekrana sığdır, en az 300px genişliğinde olsunlar */
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 30px;
   width: 100%;
@@ -242,7 +230,6 @@ body, html, #app {
 }
 .action-btn:hover { background: #2980b9; }
 
-/* Modal */
 .modal-overlay {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
   background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000;

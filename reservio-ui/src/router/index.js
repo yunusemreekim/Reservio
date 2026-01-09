@@ -35,13 +35,11 @@ const router = createRouter({
   ]
 })
 
-// Navigation Guard (Güvenlik Kontrolü)
 router.beforeEach((to, from, next) => {
   const publicPages = ['/login', '/register'];
   const authRequired = !publicPages.includes(to.path);
   const authStore = useAuthStore();
 
-  // Eğer sayfaya giriş gerekliyse ama kullanıcı yoksa -> Login'e at
   if (authRequired && !authStore.user) {
     next('/login');
   } else {
