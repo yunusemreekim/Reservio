@@ -72,25 +72,25 @@ const handleRegister = async () => {
 </template>
 
 <style scoped>
-/* 1. ZORLA TAM EKRAN YAPMA */
+
 .full-screen-container {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #2c3e50; /* Arka plan rengi */
+  background-color: #2c3e50; 
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000; /* Navbar'ın da üstünde dursun (Login/Register özel sayfa çünkü) */
+  z-index: 2000; 
 }
 
-/* 2. ORTADAKİ KART */
+
 .desktop-card {
   background-color: white;
   width: 60%;
-  min-width: 800px; /* Geniş kart */
+  min-width: 800px; 
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -98,9 +98,9 @@ const handleRegister = async () => {
   box-shadow: 0 20px 50px rgba(0,0,0, 0.5);
 }
 
-/* Başlık Kısmı */
+
 .card-header {
-  background-color: #ff9800; /* Register için farklı renk (Turuncu) */
+  background-color: #ff9800; 
   padding: 30px;
   text-align: center;
   color: white;
@@ -117,18 +117,18 @@ const handleRegister = async () => {
   opacity: 0.9;
 }
 
-/* Form Kısmı */
+
 .card-body {
   padding: 40px;
 }
 
-/* Yan Yana Inputlar İçin */
+
 .row {
   display: flex;
-  gap: 20px; /* Aradaki boşluk */
+  gap: 20px; 
 }
 .half {
-  flex: 1; /* Eşit paylaşsınlar */
+  flex: 1; 
 }
 
 .input-group {
@@ -150,16 +150,16 @@ input {
   border: 2px solid #ddd;
   border-radius: 8px;
   background-color: #f9f9f9;
-  box-sizing: border-box; /* Taşmayı engeller */
+  box-sizing: border-box; 
 }
 
 input:focus {
   outline: none;
-  border-color: #ff9800; /* Odaklanınca turuncu */
+  border-color: #ff9800; 
   background-color: white;
 }
 
-/* Buton */
+
 .action-btn {
   width: 100%;
   padding: 18px;
@@ -179,7 +179,7 @@ input:focus {
   transform: translateY(-2px);
 }
 
-/* Alt Link */
+
 .link-text {
   text-align: center;
   margin-top: 20px;

@@ -7,7 +7,7 @@ import router from './router'
 
 const app = createApp(App)
 
-app.use(createPinia()) // Pinia'yı tanıt
-app.use(router)        // Router'ı tanıt
+app.use(createPinia()) 
+app.use(router)        
 
 app.mount('#app')

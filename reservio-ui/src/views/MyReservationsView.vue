@@ -107,23 +107,23 @@ body, html, #app {
   padding: 0;
   width: 100%;
   height: 100%;
-  display: block !important; /* Flex yapısını iptal et */
+  display: block !important; 
   box-sizing: border-box;
   background-color: #f8f9fa;
 }
 </style>
 
 <style scoped>
-/* Genel Yapı */
+
 .app-container {
   font-family: 'Segoe UI', sans-serif;
   min-height: 100vh;
-  width: 100vw; /* Ekran genişliğini zorla */
+  width: 100vw; 
   display: flex;
   flex-direction: column;
 }
 
-/* Navbar - TAM GENİŞLİK */
+
 .navbar {
   background: #2c3e50;
   color: white;
@@ -140,12 +140,12 @@ body, html, #app {
 .logo { font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;}
 .user-profile { font-weight: 500; font-size: 1.1rem;}
 
-/* İçerik Alanı (Container) */
+
 .container {
-  flex: 1; /* Navbar'dan kalan alanı kapla */
+  flex: 1; 
   width: 100%;
-  max-width: 1200px; /* İçerik çok dağılmasın, max bu kadar genişlesin */
-  margin: 40px auto; /* Ortala */
+  max-width: 1200px; 
+  margin: 40px auto; 
   padding: 0 20px;
   box-sizing: border-box;
 }
@@ -157,7 +157,7 @@ h1 {
   font-size: 2rem;
 }
 
-/* Tablo Ayarları */
+
 .res-table {
   width: 100%;
   border-collapse: collapse;
@@ -187,7 +187,7 @@ h1 {
   transition: background-color 0.2s;
 }
 
-/* İptal Butonu */
+
 .cancel-btn {
   background-color: #e74c3c;
   color: white;
@@ -200,7 +200,7 @@ h1 {
 }
 .cancel-btn:hover { background-color: #c0392b; }
 
-/* Boş Durum */
+
 .empty-state {
   text-align: center;
   padding: 80px;

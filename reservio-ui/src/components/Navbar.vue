@@ -6,9 +6,7 @@ const authStore = useAuthStore();
 const router = useRouter();
 
 const handleLogout = () => {
-  // Pinia'daki veriyi temizle
   authStore.logout();
-  // Giriş sayfasına at
   router.push('/login');
 };
 </script>
@@ -59,7 +57,7 @@ const handleLogout = () => {
 }
 
 .nav-link:hover, .router-link-active {
-  color: #4CAF50; /* Aktif sayfa yeşil olur */
+  color: #4CAF50;
   font-weight: bold;
 }
 

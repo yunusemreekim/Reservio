@@ -16,10 +16,10 @@ const handleLogin = async () => {
       password: password.value
     });
 
-    // Token ve kullanıcıyı kaydet
+    
     authStore.login(response.data);
 
-    // DÜZELTME: Giriş yapınca Dashboard'a git
+    
     router.push('/dashboard');
 
   } catch (error) {
@@ -59,7 +59,7 @@ const handleLogin = async () => {
 </template>
 
 <style scoped>
-/* Arkadaşının CSS kodları aynen korundu */
+
 .full-screen-container {
   position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
   background-color: #2c3e50; display: flex; justify-content: center;
