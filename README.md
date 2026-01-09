@@ -14,7 +14,7 @@ Geleneksel rezervasyon sistemlerinde yaşanan çift kayıt (double-booking) soru
 ## 🛠️ Teknoloji Yığını (Tech Stack)
 
 ### Backend (Sunucu Tarafı)
-* **Java 17+** & **Spring Boot 3.x**: Restful API mimarisi.
+* **Java 17+** & **Spring Boot **: Restful API mimarisi.
 * **Spring Security & Password Encoder**: Güvenli kimlik doğrulama ve şifreleme.
 * **PostgreSQL**: İlişkisel veri tabanı yönetimi.
 * **Maven**: Bağımlılık yönetimi.
