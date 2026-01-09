@@ -54,7 +54,7 @@ Projeyi yerel makinenizde çalıştırmak için aşağıdaki adımları izleyin.
 
 ### 1. Projeyi Klonlayın
 ```bash
-git clone [https://github.com/KULLANICI_ADIN/reservio.git](https://github.com/KULLANICI_ADIN/reservio.git)
+git clone [https//github.com](https://github.com/yunusemreekim/Reservio.git)
 cd reservio
 ```
 
